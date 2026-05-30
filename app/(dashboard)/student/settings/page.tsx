@@ -17,6 +17,9 @@ export default function StudentSettings() {
   const [address, setAddress] = useState("");
   const [profileImage, setProfileImage] = useState("");
   
+  // Image Uploading State (Base64)
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  
   // Completed Courses
   const [completedCourses, setCompletedCourses] = useState<any[]>([]);
 
@@ -56,19 +59,45 @@ export default function StudentSettings() {
     return () => unsub();
   }, []);
 
+  // Image eka Base64 walata convert karana function eka
+  const convertToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const fileReader = new FileReader();
+      fileReader.readAsDataURL(file);
+      fileReader.onload = () => resolve(fileReader.result as string);
+      fileReader.onerror = (error) => reject(error);
+    });
+  };
+
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) return;
     
+    // File Size Validation (Max 1MB)
+    if (imageFile && imageFile.size > 1048576) {
+      Swal.fire("Too Large", "Image is too large! Please select an image smaller than 1MB.", "warning");
+      return;
+    }
+
     try {
+      let base64Image = profileImage; // Kalin image eka thiyagannawa
+      
+      // Aluth file ekak select karala nam, eka Base64 karanawa
+      if (imageFile) {
+        base64Image = await convertToBase64(imageFile);
+      }
+
       const docRef = doc(db, "users", currentUser.uid);
       await updateDoc(docRef, {
         name,
         phone,
         address,
-        profileImage
+        profileImage: base64Image // Base64 image eka DB ekata yawanawa
       });
-      Swal.fire("Success", "Profile updated successfully!", "success");
+      
+      Swal.fire("Success", "Profile updated successfully!", "success").then(() => {
+        window.location.reload(); // Update unama pennanna reload karanawa
+      });
     } catch (error) {
       console.error(error);
       Swal.fire("Error", "Failed to update profile", "error");
@@ -79,15 +108,15 @@ export default function StudentSettings() {
     const docPdf = new jsPDF({
       orientation: "landscape",
       unit: "in",
-      format: "letter" // 11 x 8.5 inches
+      format: "letter" 
     });
 
     // Right Side Banner (Solid Blue to mimic gradient)
-    docPdf.setFillColor(14, 165, 233); // sky-500
+    docPdf.setFillColor(14, 165, 233); 
     docPdf.rect(7.5, 0, 3.5, 8.5, "F");
 
     // Left Side Content
-    docPdf.setTextColor(51, 65, 85); // slate-700
+    docPdf.setTextColor(51, 65, 85); 
     docPdf.setFont("helvetica", "bold");
     docPdf.setFontSize(16);
     docPdf.text("EDU SYSTEM", 1, 1);
@@ -96,7 +125,7 @@ export default function StudentSettings() {
     docPdf.setFontSize(14);
     docPdf.text("This Certificate Is Proudly Presented To", 1, 2.5);
 
-    docPdf.setTextColor(15, 23, 42); // slate-900
+    docPdf.setTextColor(15, 23, 42); 
     docPdf.setFont("helvetica", "bold");
     docPdf.setFontSize(32);
     const studentName = name || currentUser?.displayName || "Student";
@@ -110,7 +139,6 @@ export default function StudentSettings() {
     docPdf.setTextColor(15, 23, 42);
     docPdf.setFont("helvetica", "bold");
     docPdf.setFontSize(20);
-    // Split text if it's too long
     const splitTitle = docPdf.splitTextToSize(courseTitle, 5.5);
     docPdf.text(splitTitle, 1, 4.8);
 
@@ -172,25 +200,20 @@ export default function StudentSettings() {
           <form onSubmit={handleUpdateProfile} className="space-y-6">
             <div className="flex flex-col sm:flex-row gap-8 items-start">
               
-              {/* Profile Image Preview */}
-              <div className="flex flex-col items-center gap-4 shrink-0">
-                <div className="w-32 h-32 rounded-full bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-700 shadow-lg overflow-hidden flex items-center justify-center">
-                  {profileImage ? (
+              {/* Profile Image View (Base64 Upload) */}
+              <div className="flex flex-col items-center gap-2 shrink-0 mx-auto sm:mx-0">
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 text-center">Profile Avatar</label>
+                <div className="w-32 h-32 rounded-full border-4 border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 flex flex-col items-center justify-center text-slate-400 hover:border-blue-600 transition cursor-pointer relative overflow-hidden mx-auto shadow-sm">
+                  {imageFile ? (
+                    <img src={URL.createObjectURL(imageFile)} alt="Preview" className="w-full h-full object-cover" />
+                  ) : profileImage ? (
                     <img src={profileImage} alt="Profile" className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-4xl font-black text-slate-400">{name?.charAt(0) || "S"}</span>
+                    <span className="text-3xl">📸</span>
                   )}
+                  <input type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => setImageFile(e.target.files?.[0] || null)} />
                 </div>
-                <div className="w-full">
-                  <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Image URL</label>
-                  <input 
-                    type="url" 
-                    value={profileImage}
-                    onChange={(e) => setProfileImage(e.target.value)}
-                    placeholder="https://..."
-                    className="w-full sm:w-48 px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
-                  />
-                </div>
+                <p className="text-xs text-center text-slate-500 dark:text-slate-400 mt-1">Click to change (Max 1MB)</p>
               </div>
               
               {/* Profile Details */}

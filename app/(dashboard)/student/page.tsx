@@ -41,7 +41,12 @@ const CourseCarousel = ({ title, courses, onSearch }: { title: string, courses: 
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
         {courses.map((course, idx) => (
-          <div key={`${course.id}-${idx}`} className="snap-start flex-shrink-0 w-72 sm:w-80 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden hover:shadow-md transition-shadow group flex flex-col cursor-pointer">
+          // මෙතන div එක වෙනුවට Link එකක් දැම්මා
+          <Link 
+            key={`${course.id}-${idx}`} 
+            href={`/student/course/${course.id}`}
+            className="block snap-start flex-shrink-0 w-72 sm:w-80 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden hover:shadow-md transition-shadow group flex flex-col cursor-pointer"
+          >
             <div className="h-40 relative bg-slate-100 dark:bg-slate-800 overflow-hidden">
               {course.thumbnailUrl ? (
                 <img src={course.thumbnailUrl} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -67,19 +72,14 @@ const CourseCarousel = ({ title, courses, onSearch }: { title: string, courses: 
                 By: {course.lecturerName || "Expert Instructor"}
               </p>
               
-              <div className="mt-auto flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-                <span className="font-bold text-sm text-slate-900 dark:text-white">
-                  {course.price === "Free" ? "Free" : `Rs. ${course.price}`}
-                </span>
-                <Link 
-                  href={`/student/course/${course.id}`}
-                  className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
-                >
+              <div className="mt-auto flex items-center justify-end pt-3 border-t border-slate-100 dark:border-slate-800">
+                {/* මෙතන Link එක වෙනුවට span එකක් දැම්මා (මොකද එළියේ Link එකක් තියෙන නිසා) */}
+                <span className="text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:underline">
                   View Details
-                </Link>
+                </span>
               </div>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>
@@ -218,7 +218,12 @@ export default function StudentDashboard() {
             {searchedCourses.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {searchedCourses.map((course) => (
-                  <div key={course.id} className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col group">
+                  // මෙතනත් div එක වෙනුවට Link එකක් දැම්මා
+                  <Link 
+                    key={course.id} 
+                    href={`/student/course/${course.id}`}
+                    className="block bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col group hover:shadow-md transition-shadow cursor-pointer"
+                  >
                     <div className="h-40 bg-slate-100 dark:bg-slate-800 relative">
                       {course.thumbnailUrl ? (
                         <img src={course.thumbnailUrl} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
@@ -227,14 +232,13 @@ export default function StudentDashboard() {
                       )}
                     </div>
                     <div className="p-4 flex flex-col flex-1">
-                      <h3 className="font-bold text-slate-900 dark:text-white line-clamp-2">{course.title}</h3>
+                      <h3 className="font-bold text-slate-900 dark:text-white line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{course.title}</h3>
                       <p className="text-xs text-slate-500 mt-1">{course.lecturerName}</p>
-                      <div className="mt-auto pt-4 flex justify-between items-center">
-                        <span className="font-bold text-sm text-slate-900 dark:text-white">{course.price === "Free" ? "Free" : `Rs. ${course.price}`}</span>
-                        <Link href={`/student/course/${course.id}`} className="text-blue-600 text-xs font-bold hover:underline">View Details</Link>
+                      <div className="mt-auto pt-4 flex justify-end items-center border-t border-slate-100 dark:border-slate-800 mt-3">
+                        <span className="text-blue-600 text-xs font-bold group-hover:underline">View Details</span>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             ) : (
