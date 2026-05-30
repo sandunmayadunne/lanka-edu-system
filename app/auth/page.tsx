@@ -5,6 +5,7 @@ import { auth, db } from "../../lib/firebaseConfig";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import Image from "next/image";
+import Link from "next/link"; // අනිවාර්යයෙන්ම Link import කරන්න
 import { useTheme } from "../../components/ThemeProvider";
 
 const slideData = [
@@ -46,7 +47,6 @@ export default function AuthPage() {
   const [error, setError] = useState("");
   const [currentSlide, setCurrentSlide] = useState(0);
   
-  // New States bn
   const [keepSignedIn, setKeepSignedIn] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -63,7 +63,6 @@ export default function AuthPage() {
     setError("");
 
     try {
-      // Set persistence based on checkbox bn
       await setPersistence(auth, keepSignedIn ? browserLocalPersistence : browserSessionPersistence);
 
       if (isSignUp) {
@@ -132,12 +131,16 @@ export default function AuthPage() {
           <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-100/50 dark:bg-blue-600/10 rounded-full blur-[100px] transition-colors duration-300"></div>
         </div>
         
-        <div className="flex items-center gap-3 shrink-0 mb-4">
-          <img src="/assets/logo.png" alt="EduSystem" className="w-[clamp(2.5rem,6vh,3rem)] h-[clamp(2.5rem,6vh,3rem)] object-contain drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]" />
+        {/* ============================================================== */}
+        {/* අලුතින් හදපු තැන: ලෝගෝ එක Click කරාම Main Page එකට යන්න Link එකක් දැම්මා */}
+        {/* ============================================================== */}
+        <Link href="/" className="flex items-center gap-3 shrink-0 mb-4 group w-fit cursor-pointer hover:opacity-80 transition-opacity">
+          <img src="/assets/logo.png" alt="EduSystem" className="w-[clamp(2.5rem,6vh,3rem)] h-[clamp(2.5rem,6vh,3rem)] object-contain drop-shadow-[0_0_8px_rgba(59,130,246,0.5)] group-hover:scale-105 transition-transform" />
           <h1 className="text-[clamp(1.25rem,3vh,1.5rem)] font-bold tracking-widest text-slate-800 dark:text-white">
             EDU<span className="text-blue-600 dark:text-blue-500">SYSTEM</span>
           </h1>
-        </div>
+        </Link>
+        {/* ============================================================== */}
 
         <div className="max-w-md w-full mx-auto flex flex-col my-auto flex-1 justify-center shrink min-h-0 py-4">
           <div className="mb-6 shrink-0">
@@ -167,7 +170,7 @@ export default function AuthPage() {
                   <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-xl blur opacity-0 group-hover:opacity-10 dark:group-hover:opacity-20 transition duration-300"></div>
                   <input 
                     type="text" 
-                    placeholder="e.g., John Doe" 
+                    placeholder="e.g., Your Full Name" 
                     className="relative w-full bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 px-4 py-3 rounded-xl outline-none focus:border-blue-500 focus:ring-4 dark:focus:ring-1 focus:ring-blue-500/10 dark:focus:ring-blue-500 transition-all shadow-sm dark:shadow-inner text-sm"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -205,7 +208,6 @@ export default function AuthPage() {
                   required
                   minLength={6}
                 />
-                {/* Eye Icon for Password view bn */}
                 <button 
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -224,7 +226,6 @@ export default function AuthPage() {
               <div className="flex items-center justify-between pt-1">
                 <label className="flex items-center gap-2 cursor-pointer group">
                   <div className="relative flex items-center justify-center w-4 h-4 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 group-hover:border-blue-500 transition-colors shadow-sm dark:shadow-none">
-                    {/* Keep me signed in bind kala bn */}
                     <input 
                       type="checkbox" 
                       className="opacity-0 absolute w-full h-full cursor-pointer" 
