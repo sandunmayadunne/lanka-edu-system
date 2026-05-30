@@ -15,7 +15,7 @@ export default function LecturerDashboard() {
   // Stats
   const [stats, setStats] = useState({
     totalCourses: 0,
-    totalStudents: 0,
+    totalStudents: 0, // මේක දැන් මුළු සිස්ටම් එකේම students ලා ගාණ
     completedStudents: 0,
     zeroEnrollmentCount: 0
   });
@@ -25,24 +25,32 @@ export default function LecturerDashboard() {
   const [zeroEnrollmentCourses, setZeroEnrollmentCourses] = useState<any[]>([]);
 
   useEffect(() => {
+    let unsubCourses: any;
+    let unsubStudents: any;
+
     const unsubAuth = onAuthStateChanged(auth, async (user) => {
       if (user) {
         setCurrentUser(user);
         
-        // 1. Fetch courses owned by this lecturer
+        // 1. Fetch Total Registered Students in the System (අලුත් අප්ඩේට් එක)
+        const qStudents = query(collection(db, "users"), where("role", "==", "student"));
+        unsubStudents = onSnapshot(qStudents, (snapshot) => {
+          setStats(prev => ({ ...prev, totalStudents: snapshot.size }));
+        });
+
+        // 2. Fetch courses owned by this lecturer
         const qCourses = query(collection(db, "courses"), where("lecturerId", "==", user.uid));
-        const unsubCourses = onSnapshot(qCourses, async (snapshot) => {
+        unsubCourses = onSnapshot(qCourses, async (snapshot) => {
           const coursesList: any[] = [];
           snapshot.forEach(doc => {
             coursesList.push({ id: doc.id, ...doc.data(), enrolledCount: 0 });
           });
           
-          let totalStudents = 0;
           let completedStudents = 0;
           let zeroEnrollmentCount = 0;
           const zeroCourses: any[] = [];
           
-          // 2. For each course, fetch its enrollments
+          // For each course, fetch its enrollments
           for (let i = 0; i < coursesList.length; i++) {
             const course = coursesList[i];
             const qEnrollments = query(collection(db, "enrollments"), where("courseId", "==", course.id));
@@ -50,7 +58,6 @@ export default function LecturerDashboard() {
             
             const count = enrollSnapshot.size;
             course.enrolledCount = count;
-            totalStudents += count;
             
             if (count === 0) {
               zeroEnrollmentCount++;
@@ -68,22 +75,25 @@ export default function LecturerDashboard() {
           
           setMyCourses(coursesList);
           setZeroEnrollmentCourses(zeroCourses);
-          setStats({
+          setStats(prev => ({
+            ...prev,
             totalCourses: coursesList.length,
-            totalStudents,
             completedStudents,
             zeroEnrollmentCount
-          });
+          }));
           setLoading(false);
         });
         
-        return () => unsubCourses();
       } else {
         router.push("/auth");
       }
     });
 
-    return () => unsubAuth();
+    return () => {
+      unsubAuth();
+      if (unsubCourses) unsubCourses();
+      if (unsubStudents) unsubStudents();
+    };
   }, [router]);
 
   if (loading) {
@@ -123,6 +133,7 @@ export default function LecturerDashboard() {
             <h3 className="text-gray-500 dark:text-slate-400 text-xs font-bold uppercase tracking-widest">Total Students</h3>
             <span className="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg">👥</span>
           </div>
+          {/* මෙතන දැන් එන්නේ සිස්ටම් එකේ ඉන්න ඔක්කොම ළමයි ගාණ */}
           <p className="text-4xl font-black text-gray-800 dark:text-white mt-4">{stats.totalStudents}</p>
         </div>
         
