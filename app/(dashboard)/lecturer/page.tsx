@@ -15,7 +15,7 @@ export default function LecturerDashboard() {
   // Stats
   const [stats, setStats] = useState({
     totalCourses: 0,
-    totalStudents: 0, // මේක දැන් මුළු සිස්ටම් එකේම students ලා ගාණ
+    totalStudents: 0,
     completedStudents: 0,
     zeroEnrollmentCount: 0
   });
@@ -32,7 +32,7 @@ export default function LecturerDashboard() {
       if (user) {
         setCurrentUser(user);
         
-        // 1. Fetch Total Registered Students in the System (අලුත් අප්ඩේට් එක)
+        // 1. Fetch Total Registered Students in the System
         const qStudents = query(collection(db, "users"), where("role", "==", "student"));
         unsubStudents = onSnapshot(qStudents, (snapshot) => {
           setStats(prev => ({ ...prev, totalStudents: snapshot.size }));
@@ -133,7 +133,6 @@ export default function LecturerDashboard() {
             <h3 className="text-gray-500 dark:text-slate-400 text-xs font-bold uppercase tracking-widest">Total Students</h3>
             <span className="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg">👥</span>
           </div>
-          {/* මෙතන දැන් එන්නේ සිස්ටම් එකේ ඉන්න ඔක්කොම ළමයි ගාණ */}
           <p className="text-4xl font-black text-gray-800 dark:text-white mt-4">{stats.totalStudents}</p>
         </div>
         

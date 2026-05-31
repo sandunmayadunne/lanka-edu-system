@@ -41,7 +41,6 @@ const CourseCarousel = ({ title, courses, onSearch }: { title: string, courses: 
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
         {courses.map((course, idx) => (
-          // මෙතන div එක වෙනුවට Link එකක් දැම්මා
           <Link 
             key={`${course.id}-${idx}`} 
             href={`/student/course/${course.id}`}
@@ -73,7 +72,6 @@ const CourseCarousel = ({ title, courses, onSearch }: { title: string, courses: 
               </p>
               
               <div className="mt-auto flex items-center justify-end pt-3 border-t border-slate-100 dark:border-slate-800">
-                {/* මෙතන Link එක වෙනුවට span එකක් දැම්මා (මොකද එළියේ Link එකක් තියෙන නිසා) */}
                 <span className="text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:underline">
                   View Details
                 </span>
@@ -218,7 +216,6 @@ export default function StudentDashboard() {
             {searchedCourses.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {searchedCourses.map((course) => (
-                  // මෙතනත් div එක වෙනුවට Link එකක් දැම්මා
                   <Link 
                     key={course.id} 
                     href={`/student/course/${course.id}`}

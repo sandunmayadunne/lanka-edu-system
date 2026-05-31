@@ -5,7 +5,7 @@ import { auth, db } from "../../lib/firebaseConfig";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import Image from "next/image";
-import Link from "next/link"; // අනිවාර්යයෙන්ම Link import කරන්න
+import Link from "next/link";
 import { useTheme } from "../../components/ThemeProvider";
 
 const slideData = [
@@ -131,9 +131,6 @@ export default function AuthPage() {
           <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-100/50 dark:bg-blue-600/10 rounded-full blur-[100px] transition-colors duration-300"></div>
         </div>
         
-        {/* ============================================================== */}
-        {/* අලුතින් හදපු තැන: ලෝගෝ එක Click කරාම Main Page එකට යන්න Link එකක් දැම්මා */}
-        {/* ============================================================== */}
         <Link href="/" className="flex items-center gap-3 shrink-0 mb-4 group w-fit cursor-pointer hover:opacity-80 transition-opacity">
           <img src="/assets/logo.png" alt="EduSystem" className="w-[clamp(2.5rem,6vh,3rem)] h-[clamp(2.5rem,6vh,3rem)] object-contain drop-shadow-[0_0_8px_rgba(59,130,246,0.5)] group-hover:scale-105 transition-transform" />
           <h1 className="text-[clamp(1.25rem,3vh,1.5rem)] font-bold tracking-widest text-slate-800 dark:text-white">
